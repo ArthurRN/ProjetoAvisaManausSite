@@ -10,6 +10,7 @@
             padding: 0;
             box-sizing: border-box;
             font-family: Arial, sans-serif;
+            
         }
 
         /* Estilo da div pequena no topo */
@@ -22,6 +23,7 @@
             justify-content: center; /* Centraliza horizontalmente o texto */
             padding: 0 20px; /* Espaçamento lateral */
             font-size: 25px;
+            border-bottom: 1px solid #4f4c4c;
         }
         .div-top-search {
             display: flex; /* Alinha os itens em linha */
@@ -105,6 +107,35 @@
             color: #8AAEE0; /* Cor do texto */
         }
 
+        .popupADM{
+            background-color: #020E20;
+            width: 440px;
+            height: 580px;
+            margin-left: 35%;
+            margin-top: 7%;
+            display: none;
+            position: absolute;
+            z-index: 5;
+            border-radius: 5%;
+            border: 1px solid #4f4c4c;
+        }
+
+        .notification-title-ADM {
+            height: 25px; /* Altura da div */
+            width: 250px; /* Largura da div */
+            margin: -25px auto 50px auto; /* Margem negativa para puxar a div para cima, e centraliza horizontalmente */
+            background-color: #020E20; /* Cor de fundo escura */
+            border-radius: 20px; /* Bordas arredondadas */
+            padding: 25px; /* Espaçamento interno */
+            text-align: center; /* Centraliza o texto */
+            font-size: 24px; /* Tamanho da fonte do título */
+            color: #ffffff; /* Cor do texto branca para melhor contraste */
+            display: flex; /* Usa flexbox para centralizar conteúdo */
+            align-items: center; /* Centraliza verticalmente o texto */
+            justify-content: center; /* Centraliza horizontalmente o texto */
+            border: #ffffff solid 2px;
+        }
+        
         /* Estilo do layout principal */
         .container {
             display: flex; /* Utiliza flexbox para o layout */
@@ -123,6 +154,7 @@
             justify-content: flex-start; /* Alinha os itens à esquerda */
             height: 100%; /* Altura total do menu */
             padding-left: 15px;
+            border-right: 1px solid #4f4c4c;
         }
 
         .popupChat {
@@ -139,6 +171,7 @@
             padding-bottom: 20px; /* Espaçamento interno */
             border-radius: 8px; /* Bordas arredondadas para a div */
             box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2); /* Sombra para destacar */
+            border: 1px solid #4f4c4c;
         }
 
         .notification-container {
@@ -213,6 +246,8 @@
             display: none;
             position: absolute;
             z-index: 5;
+            border: 1px solid #4f4c4c;
+            border-radius: 8px;
         }
         .search-container {
             display: flex; /* Alinha os itens em linha */
@@ -307,6 +342,7 @@
             color: #ffffff; /* Cor do texto */
             font-size: 16px; /* Tamanho do texto */
             z-index: 9999; /* Garante que a div esteja acima do mapa */
+            border: 1px solid #4f4c4c;
         }
 
         .info-box h2 {
@@ -426,7 +462,7 @@
     <!-- Div pequena no topo -->
     <div class="div-top">
         <div class="profile">
-            <img class="profile-icon" src="images/USER.png" alt="Ícone do Perfil">
+            <img class="profile-icon" src="images/USER.png" alt="Ícone do Perfil" href="javascript:void(0)" onclick="abrir('popupADM')">
             <div>
                 <p class="company-name">NOME DA EMPRESA</p>
                 <p class="adm">ADMINISTRADOR</p>
@@ -501,6 +537,15 @@
                 <!-- A lista será preenchida dinamicamente aqui -->
             </div>
         </div>
+
+        <div id="popupADM" class="popupADM">
+            <img src="images/Vector.png" onclick="fechar('popupADM')" style="cursor:pointer; position: absolute; top: 10px; right: 10px;">
+            <div class="notification-title-ADM">
+                PERFIL
+            </div>
+        </div>
+
+        
 
         <!-- Google Maps à direita -->
         <div class="map" id="map"></div>
