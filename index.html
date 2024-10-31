@@ -12,7 +12,7 @@
         <img class="img" src="images/Vector 2.png">
         <h2 class="title">AVISA MANAUS</h2>
         <div class="login">
-            <form method="post">
+            <form id="loginForm">
                 <div class="input-data">
                     <label for="cnpj">CNPJ:</label>
                     <input type="text" id="cnpj" name="cnpj" placeholder="Digite seu CNPJ" required>
@@ -21,9 +21,44 @@
                     <label for="senha">Senha:</label>
                     <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
                 </div>
-                <button class="entrar" type="button" onclick="window.location.href='menu.html' ">Entrar</button>
+                <button class="entrar" type="submit">Entrar</button>
             </form>
+            <div id="error-message" style="color: red; margin-top: 10px;"></div>
         </div>
     </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (event) => {
+            event.preventDefault();  // Evita o comportamento padrão do formulário
+
+            const cnpj = document.getElementById('cnpj').value;  // Obtém o valor do CNPJ
+            const senha = document.getElementById('senha').value;  // Obtém a senha
+
+            try {
+                const response = await fetch('http://localhost:3000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cnpj, senha }),  // Envia os dados como JSON
+                });
+
+                const result = await response.json();  // Converte a resposta em JSON
+
+                if (response.ok) {
+                    // Redireciona para a página menu.html se o login for bem-sucedido
+                    window.location.href = result.redirectUrl;
+                } else {
+                    displayError(result.message);  // Exibe uma mensagem de erro
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                displayError('Erro no servidor');  // Mensagem de erro genérica
+            }
+        });
+
+        function displayError(message) {
+            const errorMessageElement = document.getElementById('error-message');  // Obtém o elemento de erro
+            errorMessageElement.textContent = message;  // Define a mensagem de erro
+        }
+    </script>
 </body>
 </html>
