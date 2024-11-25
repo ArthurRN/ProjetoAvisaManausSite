@@ -12,7 +12,7 @@ app.use(bodyParser.json());
 
 // Conectando ao MongoDB Atlas
 const uri = 'mongodb+srv://nevesteste01:neves21%40@neves.zdstc.mongodb.net/avisamanaus?retryWrites=true&w=majority&appName=Neves';
-// A '@' da senha é substituída por %40 
+// O '@' da senha é substituída por %40 
 
 mongoose.connect(uri)
     .then(() => console.log('Conectado ao MongoDB Atlas'))
