@@ -6,16 +6,52 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>WebAdm</title>
     <link rel="stylesheet" href="styles.css">
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('senha').value;
+
+            try {
+                const response = await fetch("http://192.168.1.4:3000/api/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ email, senha }),
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    alert("Login realizado com sucesso!");
+                    localStorage.setItem("Adm", JSON.stringify(data.Adm)); 
+                    window.location.href = "menu.html";
+                } else {
+                    const errorData = await response.json();
+                    alert(errorData.message || "Erro ao realizar login!");
+                }
+            } catch (err) {
+                console.error("Erro no login:", err);
+                alert("Não foi possível conectar ao servidor. Tente novamente mais tarde.");
+            }
+        }
+    </script>
 </head>
 <body>
     <div class="background">
-        <img class="img" src="images/Vector 2.png">
-        <h2 class="title">AVISA MANAUS</h2>
+        <img class="img" src="assets/Vector 2.png" alt="Imagem de fundo">
+
+        <div class="title-container">
+            <img src="assets/LOGO.png" alt="Logo Avisa Manaus" class="logo">
+            <h2 class="title">AVISA MANAUS</h2>
+        </div>
+
         <div class="login">
-            <form id="loginForm">
+            <form id="loginForm" onsubmit="handleLogin(event)">
                 <div class="input-data">
-                    <label for="cnpj">CNPJ:</label>
-                    <input type="text" id="cnpj" name="cnpj" placeholder="Digite seu CNPJ" required>
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" placeholder="Digite seu email" required>
                 </div>
                 <div class="input-data">
                     <label for="senha">Senha:</label>
@@ -23,42 +59,7 @@
                 </div>
                 <button class="entrar" type="submit">Entrar</button>
             </form>
-            <div id="error-message" style="color: red; margin-top: 10px;"></div>
         </div>
     </div>
-
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', async (event) => {
-            event.preventDefault();  // Evita o comportamento padrão do formulário
-
-            const cnpj = document.getElementById('cnpj').value;  // Obtém o valor do CNPJ
-            const senha = document.getElementById('senha').value;  // Obtém a senha
-
-            try {
-                const response = await fetch('http://localhost:3000/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ cnpj, senha }),  // Envia os dados como JSON
-                });
-
-                const result = await response.json();  // Converte a resposta em JSON
-
-                if (response.ok) {
-                    // Redireciona para a página menu.html se o login for bem-sucedido
-                    window.location.href = result.redirectUrl;
-                } else {
-                    displayError(result.message);  // Exibe uma mensagem de erro
-                }
-            } catch (error) {
-                console.error('Erro:', error);
-                displayError('Erro no servidor');  // Mensagem de erro genérica
-            }
-        });
-
-        function displayError(message) {
-            const errorMessageElement = document.getElementById('error-message');  // Obtém o elemento de erro
-            errorMessageElement.textContent = message;  // Define a mensagem de erro
-        }
-    </script>
 </body>
 </html>

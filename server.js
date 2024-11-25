@@ -1,67 +1,181 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const bodyParser = require('body-parser');
-const cors = require('cors');
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const bcrypt = require("bcrypt");
 
 const app = express();
-const PORT = 3000;
-
-// Configurações de middleware
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
+const path = require("path");
 
-// Conectando ao MongoDB Atlas
-const uri = 'mongodb+srv://nevesteste01:neves21%40@neves.zdstc.mongodb.net/avisamanaus?retryWrites=true&w=majority&appName=Neves';
-// O '@' da senha é substituída por %40 
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+mongoose.set("strictQuery", true);
 
-mongoose.connect(uri)
-    .then(() => console.log('Conectado ao MongoDB Atlas'))
-    .catch((error) => console.error('Erro ao conectar ao MongoDB:', error));
+const denunciaDb = mongoose.createConnection(
+  "mongodb+srv://AvisaManaus:nmuvrmTwvL5cdrJA@cluster0.sffzj.mongodb.net/Denuncias?retryWrites=true&w=majority&appName=Cluster0"
+);
 
-// Definindo o Schema e o Modelo para empresas
-const empresaSchema = new mongoose.Schema({
-    cnpj: String,
-    senha: String,  
+const loginDb = mongoose.createConnection(
+  "mongodb+srv://AvisaManaus:nmuvrmTwvL5cdrJA@cluster0.sffzj.mongodb.net/Login&Registro?retryWrites=true&w=majority&appName=Cluster0"
+);
+
+const denunciaUsuarioSchema = new mongoose.Schema({
+  tipo: String,         
+  descricao: String,    
+  latitude: Number,     
+  longitude: Number,    
+  status: {
+    type: String,
+    enum: ["em-analise", "solucionado"],
+    default: "em-analise", 
+  },
+  data: { type: Date, default: Date.now }, 
+  anexo: [String],     
 });
 
-// O modelo deve corresponder ao nome da coleção no MongoDB
-const Empresa = mongoose.model('empresa', empresaSchema); 
+const DenunciaUsuario = denunciaDb.model(
+  "DenunciaUsuario",
+  denunciaUsuarioSchema,
+  "DenunciaUsuario"
+);
 
-// Rota para autenticação de login
-app.post('/login', async (req, res) => {
-    const { cnpj, senha } = req.body;
+mongoose
+  .connect(
+    "mongodb+srv://AvisaManaus:nmuvrmTwvL5cdrJA@cluster0.sffzj.mongodb.net/Denuncias?retryWrites=true&w=majority&appName=Cluster0"
+  )
+  .then(() => {
+    console.log("Conexão com o banco de dados de denúncias estabelecida com sucesso.");
+  })
+  .catch((err) => {
+    console.error("Erro ao conectar ao banco de dados de denúncias:", err);
+  });
 
-    try {
-        // Exibir logs para depuração
-        console.log("CNPJ enviado:", cnpj);
-        console.log("Senha enviada:", senha);
+app.get("/api/DenunciaUsuario", async (req, res) => {
+  try {
+    const denuncias = await DenunciaUsuario.find();
+    console.log("Denúncias encontradas:", denuncias); 
+    res.json(denuncias);
+  } catch (err) {
+    console.error("Erro ao obter denúncias:", err);
+    res.status(500).json({ message: "Erro ao obter denúncias", error: err });
+  }
+});
 
-        // Usando trim para evitar problemas com espaços em branco
-        const trimmedCNPJ = cnpj.trim();
-        console.log("Buscando empresa com CNPJ:", trimmedCNPJ);
+app.post("/api/DenunciaUsuario/update", async (req, res) => {
+  try {
+    const { id, status } = req.body;
 
-        // Buscar empresa pelo CNPJ
-        const empresa = await Empresa.findOne({ cnpj: trimmedCNPJ });
-        console.log("Resultado da busca:", empresa);
+    console.log("ID recebido:", id); 
+    console.log("Status recebido:", status);
 
-        if (!empresa) {
-            console.log("CNPJ não encontrado no banco de dados.");
-            return res.status(400).json({ message: 'CNPJ não encontrado' });
-        }
-
-        console.log("Empresa encontrada:", empresa);
-        console.log("Senha armazenada no BD:", empresa.senha);
-
-        // Se o login for bem-sucedido
-        console.log("Login bem-sucedido");
-        res.json({ message: 'Login bem-sucedido', redirectUrl: 'menu.html' });
-    } catch (error) {
-        console.error("Erro no servidor:", error);
-        res.status(500).json({ message: 'Erro no servidor' });
+    if (!['em-analise', 'solucionado'].includes(status)) {
+      return res.status(400).json({ message: 'Status inválido.' });
     }
+
+    const updatedDenuncia = await DenunciaUsuario.findByIdAndUpdate(id, { status }, { new: true });
+
+    if (!updatedDenuncia) {
+      console.log("Denúncia não encontrada."); 
+      return res.status(404).json({ message: 'Denúncia não encontrada.' });
+    }
+
+    console.log("Denúncia atualizada com sucesso:", updatedDenuncia); 
+
+    res.json({
+      success: true,
+      message: 'Status atualizado com sucesso!',
+      updatedDenuncia,
+    });
+  } catch (err) {
+    console.error("Erro ao atualizar status da denúncia:", err);
+    res.status(500).json({ message: "Erro ao atualizar status da denúncia", error: err });
+  }
 });
 
-// Iniciar o servidor
-app.listen(PORT, () => {
-    console.log(`Servidor rodando em http://localhost:${PORT}`);
+const admSchema = new mongoose.Schema(
+  {
+    empresa: {
+      type: String,
+      required: true,
+      validate: {
+        validator: function (v) {
+          return v && v.trim().length > 1;
+        },
+        message: "O nome deve conter mais de uma letra.",
+      },
+    },
+    cnpj: {
+      type: String,
+      required: true,
+      validate: {
+        validator: function (v) {
+          return /^\d{14}$/.test(v);
+        },
+        message: "O CNPJ deve conter exatamente 14 dígitos numéricos.",
+      },
+    },
+    email: {
+      type: String,
+      unique: true,
+      required: true,
+      validate: {
+        validator: function (v) {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        },
+        message: "Email inválido.",
+      },
+    },
+    senha: {
+      type: String,
+      required: true,
+      minlength: 8,
+      validate: {
+        validator: function (v) {
+          return /[0-9!@#$%^&*(),.?":{}|<>]/.test(v);
+        },
+        message: "A senha deve conter pelo menos um número ou símbolo.",
+      },
+    },
+  },
+  {
+    collection: "Adm",
+  }
+);
+
+admSchema.pre("save", async function (next) {
+  if (this.isModified("senha")) {
+    const salt = await bcrypt.genSalt(10);
+    this.senha = await bcrypt.hash(this.senha, salt);
+  }
+  next();
+});
+
+const Adm = loginDb.model("Adm", admSchema);
+
+app.post("/api/login", async (req, res) => {
+  const { email, senha } = req.body;
+
+  try {
+    const adm = await Adm.findOne({ email });
+    if (!adm) {
+      return res.status(404).json({ message: "Administrador não encontrado." });
+    }
+
+    const senhaValida = await bcrypt.compare(senha, adm.senha);
+    if (!senhaValida) {
+      return res.status(401).json({ message: "Credenciais inválidas." });
+    }
+
+    res.status(200).json({
+      message: "Login bem-sucedido!",
+      empresa: adm.empresa,
+    });
+  } catch (err) {
+    console.error("Erro ao realizar login:", err);
+    res.status(500).json({ message: "Erro interno no servidor." });
+  }
+});
+
+app.listen(3000, () => {
+  console.log("Servidor rodando na porta 3000");
 });
