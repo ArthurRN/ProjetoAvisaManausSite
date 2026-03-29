@@ -1,23 +1,20 @@
+require('dotenv').config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const bcrypt = require("bcrypt");
+const path = require("path");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-const path = require("path");
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 mongoose.set("strictQuery", true);
 
-const denunciaDb = mongoose.createConnection(
-  "mongodb+srv://AvisaManaus:nmuvrmTwvL5cdrJA@cluster0.sffzj.mongodb.net/Denuncias?retryWrites=true&w=majority&appName=Cluster0"
-);
+const denunciaDb = mongoose.createConnection(process.env.MONGODB_DENUNCIAS_URI);
 
-const loginDb = mongoose.createConnection(
-  "mongodb+srv://AvisaManaus:nmuvrmTwvL5cdrJA@cluster0.sffzj.mongodb.net/Login&Registro?retryWrites=true&w=majority&appName=Cluster0"
-);
+const loginDb = mongoose.createConnection(process.env.MONGODB_LOGIN_URI);
 
 const denunciaUsuarioSchema = new mongoose.Schema({
   tipo: String,         
@@ -40,9 +37,7 @@ const DenunciaUsuario = denunciaDb.model(
 );
 
 mongoose
-  .connect(
-    "mongodb+srv://AvisaManaus:nmuvrmTwvL5cdrJA@cluster0.sffzj.mongodb.net/Denuncias?retryWrites=true&w=majority&appName=Cluster0"
-  )
+  .connect(process.env.MONGODB_DENUNCIAS_URI)
   .then(() => {
     console.log("Conexão com o banco de dados de denúncias estabelecida com sucesso.");
   })
@@ -176,6 +171,7 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
-app.listen(3000, () => {
-  console.log("Servidor rodando na porta 3000");
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
 });

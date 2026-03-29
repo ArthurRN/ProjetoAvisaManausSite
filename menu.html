@@ -110,7 +110,8 @@
 
         async function fetchDenuncias() {
             try {
-                const response = await fetch('http://localhost:3000/api/DenunciaUsuario');
+                const apiBaseUrl = window.location.origin;
+                const response = await fetch(`${apiBaseUrl}/api/DenunciaUsuario`);
                 const markers = await response.json();
                 return markers;
             } catch (error) {
